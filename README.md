@@ -74,7 +74,7 @@ npm run build
 npm run preview
 ```
 
-**Note:** The linked remote repository may still be an older version until v0.13.9 has been pushed. The downloadable v0.13.9 project includes the latest implementation.
+To publish a new version, copy the updated source into the existing Git clone, run `npm install`, `npm run check`, and `npm run build`, then `git add -A`, `git commit`, and `git push origin main`. No Windows publishing scripts are needed.
 
 ## Controls
 

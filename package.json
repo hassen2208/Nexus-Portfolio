@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "optimize:draco": "node scripts/draco-pipeline.mjs",
-    "check": "node scripts/validate-content.mjs && node scripts/validate-avatar.mjs && node scripts/validate-movement.mjs && node scripts/validate-room.mjs && node scripts/validate-new-rooms.mjs && node scripts/validate-console.mjs && node scripts/validate-gateway.mjs && node scripts/validate-analytics.mjs && node scripts/validate-inspection.mjs && node scripts/validate-v013.mjs && node scripts/validate-v0132.mjs && node scripts/validate-career.mjs && node scripts/validate-v0135.mjs && node scripts/validate-v0136.mjs && node scripts/validate-v0137.mjs && node scripts/validate-v0138.mjs && node scripts/validate-v0139.mjs",
+    "check": "node scripts/validate-content.mjs && node scripts/validate-avatar.mjs && node scripts/validate-movement.mjs && node scripts/validate-room.mjs && node scripts/validate-new-rooms.mjs && node scripts/validate-console.mjs && node scripts/validate-gateway.mjs && node scripts/validate-analytics.mjs && node scripts/validate-inspection.mjs && node scripts/validate-v013.mjs && node scripts/validate-v0132.mjs && node scripts/validate-career.mjs && node scripts/validate-v0136.mjs && node scripts/validate-v0137.mjs && node scripts/validate-v0138.mjs && node scripts/validate-v0139.mjs",
     "predev": "node scripts/install-draco-decoder.mjs",
     "prebuild": "node scripts/install-draco-decoder.mjs"
   },

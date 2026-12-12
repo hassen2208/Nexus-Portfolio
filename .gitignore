@@ -9,3 +9,8 @@ node_modules
 
 .nexus-draco-previews/
 .nexus-asset-backups/
+
+# Obsolete local publication helpers
+PUBLICAR_EN_GITHUB.cmd
+PUBLICAR_EN_GITHUB.ps1
+PUBLICAR_ACTUALIZACION_GITHUB.txt
