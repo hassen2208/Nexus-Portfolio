@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
+import './gltf-config.js';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import * as THREE from 'three';
 
@@ -68,7 +69,7 @@ function makeInPlace(clip, hips) {
   return result;
 }
 
-export default function Avatar({ positionRef, movingRef, speedRef, runningRef, facingRef }) {
+export default function Avatar({ positionRef, movingRef, speedRef, runningRef, facingRef, inspectionRoom, onAssetReady }) {
   const { scene, animations = [] } = useGLTF(AVATAR_URL);
   const worldRef = useRef(null);
   const blendRef = useRef({ idle: 1, walk: 0, run: 0 });
@@ -136,6 +137,7 @@ export default function Avatar({ positionRef, movingRef, speedRef, runningRef, f
     }
 
     animationRef.current = { mixer, actions };
+    onAssetReady?.('avatar');
     if (import.meta.env.DEV) {
       console.info('[NEXUS Avatar] AnimationMixer ACTIVE:',
         Object.entries(actions).filter(([, action]) => action).map(([name]) => name).join(', '));
@@ -147,7 +149,7 @@ export default function Avatar({ positionRef, movingRef, speedRef, runningRef, f
       mixer.stopAllAction();
       mixer.uncacheRoot(prepared.model);
     };
-  }, [prepared]);
+  }, [prepared, onAssetReady]);
 
   useFrame((_, delta) => {
     if (!worldRef.current) return;
@@ -190,7 +192,7 @@ export default function Avatar({ positionRef, movingRef, speedRef, runningRef, f
   });
 
   return (
-    <group ref={worldRef} rotation={[0, AVATAR_YAW_OFFSET, 0]}>
+    <group ref={worldRef} visible={!inspectionRoom} rotation={[0, AVATAR_YAW_OFFSET, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.016, 0]}>
         <circleGeometry args={[0.37, 24]} />
         <meshBasicMaterial color="#020b14" transparent opacity={0.32} depthWrite={false} />

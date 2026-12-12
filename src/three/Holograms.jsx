@@ -1,4 +1,6 @@
 import { Text, Float } from '@react-three/drei';
+import { useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { SYSTEM_NODES } from '../content/stations.js';
 
@@ -22,32 +24,87 @@ function HoloFrame({ width = 5.25, height = 2.9, accent = '#73e7ee' }) {
   </group>;
 }
 
-function NodeButton({ node, position, selected, onSelect }) {
-  const color = selected ? '#b4fdff' : '#66b9c7';
+/** Four clear capabilities, not generic system diagram placeholders. */
+function SkillTab({ node, position, selected, onSelect }) {
+  const accent = selected ? '#b5f8ff' : '#749ca9';
   return <group position={position}>
-    <mesh onClick={e => {e.stopPropagation(); onSelect(node.id)}}
-      onPointerOver={() => {document.body.style.cursor='pointer'}}
-      onPointerOut={() => {document.body.style.cursor=''}}>
-      <boxGeometry args={[1.12,0.55,0.047]}/>
-      <meshBasicMaterial color={selected ? '#206476' : '#103644'} transparent opacity={0.97}/>
+    <mesh onClick={e => { e.stopPropagation(); onSelect(node.id); }}
+      onPointerOver={() => { document.body.style.cursor = 'pointer'; }}
+      onPointerOut={() => { document.body.style.cursor = ''; }}>
+      <planeGeometry args={[1.75, 0.41]} />
+      <meshBasicMaterial color={selected ? '#1a5c72' : '#0c2939'} transparent opacity={0.98} side={THREE.DoubleSide}/>
     </mesh>
-    <mesh position={[0,-0.28,0.035]}><boxGeometry args={[1.08,0.021,0.015]}/><meshBasicMaterial color={color}/></mesh>
-    <Txt position={[-0.48,0.1,0.049]} size={0.14} width={0.92} color={selected?'#ffffff':'#d1edf1'} bold>{node.order} / {node.label}</Txt>
+    <mesh position={[-0.83, 0, 0.014]}>
+      <planeGeometry args={[0.035, 0.34]}/>
+      <meshBasicMaterial color={accent}/>
+    </mesh>
+    <Txt position={[-0.75,0,0.037]} size={0.126} width={1.56} color={selected ? '#ffffff' : '#aec5cf'} bold>
+      {node.order}  {node.label}
+    </Txt>
   </group>;
 }
 
-export function SystemsHologram({ selectedNode, onSelectNode, active }) {
-  const detail = SYSTEM_NODES.find(n=>n.id===selectedNode) || SYSTEM_NODES[0];
-  return <group position={[-9,2.15,-9.02]}>
-    <Float floatIntensity={0.08} rotationIntensity={0} speed={0.8}>
-      <HoloFrame accent="#64e3f8" width={5.9} height={3.0}/>
-      <Txt position={[-2.7,1.14,0.1]} size={0.25} width={5.1} bold color="#9ef5ff">THE BUILDER  /  SYSTEMS ARCHITECTURE</Txt>
-      <Txt position={[-2.7,0.77,0.09]} size={0.145} width={5.0} color="#d0e9f1">Select a system layer to inspect its responsibility</Txt>
-      {SYSTEM_NODES.map((node,idx)=><NodeButton key={node.id} node={node} position={[-2.05 + idx*1.36,0.27,0.11]} selected={selectedNode===node.id} onSelect={id => active && onSelectNode(id)}/>)}
-      <Txt position={[-2.7,-0.28,0.09]} size={0.22} bold width={5.1} color="#90eff8">{detail.label.toUpperCase()}</Txt>
-      <Txt position={[-2.7,-0.66,0.09]} size={0.166} width={5.17}>{detail.responsibility}</Txt>
-      <Txt position={[-2.7,-1.1,0.09]} size={0.145} width={5.0} color="#81cddc">TOOLS / {detail.technologies.join('  •  ')}</Txt>
-    </Float>
+/** The floating card exists in world space and opens ONLY near Sala 1's desk.
+ * It turns toward the player camera for readability, and animates its scale
+ * without re-rendering React on every frame. Hidden cards are not clickable.
+ */
+export function SystemsHologram({ selectedNode, onSelectNode, active, reducedMotion = false }) {
+  const detail = SYSTEM_NODES.find(n => n.id === selectedNode) || SYSTEM_NODES[0];
+  const card = useRef(null);
+  const amount = useRef(0);
+  const center = [-9, 2.32, -6.37];
+
+  useFrame(({ camera, clock }, delta) => {
+    const group = card.current;
+    if (!group) return;
+    const target = active ? 1 : 0;
+    amount.current = reducedMotion ? target : THREE.MathUtils.damp(amount.current, target, 11, Math.min(delta, 0.07));
+    const t = amount.current;
+    group.visible = t > 0.015;
+    group.scale.setScalar(0.83 + t * 0.17);
+    group.position.y = center[1] + (reducedMotion ? 0 : Math.sin(clock.elapsedTime * 1.6) * 0.035 * t);
+    // The face is on +Z; turn about world Y to face any orbit-camera angle.
+    group.rotation.y = Math.atan2(camera.position.x - center[0], camera.position.z - center[2]);
+  });
+
+  return <group ref={card} name="Systems skill popup — proximity activated"
+      position={center} visible={false}>
+    <HoloFrame accent="#65dcf3" width={5.68} height={3.1} />
+    <Txt position={[-2.60,1.22,0.10]} size={0.225} width={5.1} bold color="#bbf7ff">
+      THE BUILDER  /  MY TECH SKILLS
+    </Txt>
+    <Txt position={[-2.60,0.92,0.10]} size={0.133} width={5.2} color="#91b8c6">
+      SYSTEMS & ARCHITECTURE   •   SELECT A CAPABILITY
+    </Txt>
+    <mesh position={[0,0.78,0.06]}>
+      <planeGeometry args={[5.18,0.016]}/>
+      <meshBasicMaterial color="#4aa8bd" transparent opacity={0.72}/>
+    </mesh>
+    {SYSTEM_NODES.map((node, i) =>
+      <SkillTab key={node.id} node={node}
+        position={[-1.72, 0.46 - i * 0.49, 0.13]}
+        selected={node.id === selectedNode} onSelect={id => active && onSelectNode(id)} />
+    )}
+    <mesh position={[-0.72,-0.25,0.07]}>
+      <planeGeometry args={[0.018,1.98]}/>
+      <meshBasicMaterial color="#346679" transparent opacity={0.65}/>
+    </mesh>
+    <Txt position={[-0.48,0.49,0.10]} size={0.205} width={3.02} bold color="#9eeef9">
+      {detail.headline}
+    </Txt>
+    <Txt position={[-0.48,0.05,0.10]} size={0.145} width={2.98}>
+      {detail.responsibility}
+    </Txt>
+    <Txt position={[-0.48,-0.66,0.10]} size={0.129} width={3.0} color="#abd6e1">
+      {detail.proof}
+    </Txt>
+    <Txt position={[-0.48,-1.17,0.10]} size={0.125} width={3.02} color="#6de1ed">
+      TOOLS  /  {detail.technologies.join('  ·  ')}
+    </Txt>
+    <mesh position={[0,-1.37,0.035]}>
+      <planeGeometry args={[5.28,0.015]}/>
+      <meshBasicMaterial color="#47a3b9" transparent opacity={0.5}/>
+    </mesh>
   </group>;
 }
 

@@ -1,14 +1,17 @@
 {
   "name": "nexus-spatial-portfolio",
   "private": true,
-  "version": "0.8.3",
+  "version": "0.13.9",
   "type": "module",
-  "description": "NEXUS — camera-relative third-person controls and imported Sala 1, with React StrictMode-safe Mixamo Walking/Running animation lifecycle.",
+  "description": "NEXUS 3D portfolio with restored editorial landing, guided-tour home return, visible player trail and enhanced scene textures",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "check": "node scripts/validate-content.mjs && node scripts/validate-avatar.mjs && node scripts/validate-movement.mjs && node scripts/validate-room.mjs"
+    "optimize:draco": "node scripts/draco-pipeline.mjs",
+    "check": "node scripts/validate-content.mjs && node scripts/validate-avatar.mjs && node scripts/validate-movement.mjs && node scripts/validate-room.mjs && node scripts/validate-new-rooms.mjs && node scripts/validate-console.mjs && node scripts/validate-gateway.mjs && node scripts/validate-analytics.mjs && node scripts/validate-inspection.mjs && node scripts/validate-v013.mjs && node scripts/validate-v0132.mjs && node scripts/validate-career.mjs && node scripts/validate-v0135.mjs && node scripts/validate-v0136.mjs && node scripts/validate-v0137.mjs && node scripts/validate-v0138.mjs && node scripts/validate-v0139.mjs",
+    "predev": "node scripts/install-draco-decoder.mjs",
+    "prebuild": "node scripts/install-draco-decoder.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

@@ -1,9 +1,17 @@
+import ProjectShowcases from './ProjectShowcases.jsx';
 import { Text } from '@react-three/drei';
-import { Suspense } from 'react';
+import ImportedRoomAsset from './ImportedRoomAsset.jsx';
+import { Suspense, useCallback, useState, useEffect } from 'react';
 import SystemsRoomAsset from './SystemsRoomAsset.jsx';
 import * as THREE from 'three';
 import { STATIONS } from '../content/stations.js';
-import { SystemsHologram, DataHologram, ProjectsHologram } from './Holograms.jsx';
+import { IMPORTED_ROOMS } from '../content/imported-rooms.js';
+import InspectionPanel from './InspectionPanel.jsx';
+import StationMarkers from './StationMarkers.jsx';
+import AnalyticsRoomUI from './AnalyticsRoomUI.jsx';
+import AmbientFX from './AmbientFX.jsx';
+import AnalyticsHolograms from './AnalyticsHolograms.jsx';
+import HubCareerSheet from './HubCareerSheet.jsx';
 
 const palette = {
   hub: { floor: '#202931', wall: '#686861', metal: '#b6b4a5', light: '#d9e8d8', accent: '#75d6df' },
@@ -91,8 +99,8 @@ function Hub(){
     <Block position={[1.25,0.22,5.0]} size={[0.28,0.6,0.6]} color="#a3a49b"/>
     <mesh position={[0,0.80,4.8]} rotation={[-0.21,0,0]}><boxGeometry args={[2.7,0.15,0.92]}/><meshStandardMaterial color="#0f2a36" emissive="#4d8d9d" emissiveIntensity={0.2}/></mesh>
     <LightBar position={[0,0.8,5.84]} size={[2.4,0.06,0.04]} color={p.light}/>
-    <WorldText position={[0,2.68,3.08]} size={0.46} color="#f3f0e7">N E X U S</WorldText>
-    <WorldText position={[0,2.20,3.08]} size={0.18} color="#9ce0e8">OPERATIONS CORE / SECTOR 00</WorldText>
+    <WorldText position={[0,3.35,-2.05]} size={0.25} color="#f3f0e7">N E X U S</WorldText>
+    <WorldText position={[0,3.05,-2.05]} size={0.12} color="#9ce0e8">OPERATIONS CORE / SECTOR 00</WorldText>
     <pointLight position={[0,3.3,4]} intensity={2.6} distance={13} color="#d0eeec"/>
   </group>;
 }
@@ -105,24 +113,44 @@ function ServerRack({x,z,color}){
     </group>)}
   </group>;
 }
-function Lab({station,children}){
+function Lab({station,children,imported=false}){
   const isData=station.id==='data';
-  const w=isData?8.3:7.7, d=isData?7.0:6.9;
+  const layout=imported ? IMPORTED_ROOMS[station.id] : null;
+  const w=imported ? layout.width+.18 : (isData?8.3:7.7);
+  const d=imported ? layout.depth+.18 : (isData?7.0:6.9);
   const p=palette[station.id];
-  const [x,,z]=station.position;
+  const [x,,stationZ]=station.position;
+  const roomZ=imported ? layout.position[2] : stationZ;
+  // Existing corridor portals retain their exact original world position;
+  // the new full-size rooms extend further *back* from those entrances.
+  const portalZ=stationZ+(isData?7.0:6.9)/2-0.18;
   return <group>
-    <Floor x={x} z={z} w={w} d={d} color={p.floor} accent={p.wall}/>
-    <Wall x={x} z={z-d/2+0.12} w={w} d={0.28} color={p.wall} accent={p.accent}/>
-    <Wall x={x-w/2+0.15} z={z-0.65} w={0.3} d={d-1.3} color={p.wall} accent={p.accent}/>
-    <Wall x={x+w/2-0.15} z={z-0.65} w={0.3} d={d-1.3} color={p.wall} accent={p.accent}/>
-    <Portal x={x} z={z+d/2-0.18} width={isData?3.0:3.3} height={3.6} metal={p.metal} accent={p.accent}/>
-    <WorldText position={[x,3.92,z+d/2-0.04]} size={0.20} color={p.light}>{station.number}  /  {station.shortName.toUpperCase()}</WorldText>
-    <mesh position={[x,0.025,z+0.7]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.55,1.62,60]}/><meshBasicMaterial color={p.accent} side={THREE.DoubleSide} transparent opacity={0.52}/></mesh>
+    {imported ? <>
+      {/* Ground-level contiguous slab. The imported GLB's sculpted interior floor
+          is y=0; its decorative foundation is buried under this structural base.
+          Both areas share the same walkable plane, no raised stage / steps. */}
+      <Block position={[x,-0.29,roomZ]} size={[w,0.42,d]} color={p.floor} metalness={0.1}/>
+      {/* A floor seam, not a decorative platform: closes gaps at the doorway. */}
+      <Block position={[x,-0.075,portalZ+0.16]} size={[isData?3.15:3.45,0.14,0.86]} color={p.floor} metalness={0.13}/>
+    </> : <>
+      <Floor x={x} z={roomZ} w={w} d={d} color={p.floor} accent={p.wall}/>
+      <Wall x={x} z={roomZ-d/2+0.12} w={w} d={0.28} color={p.wall} accent={p.accent}/>
+      <Wall x={x-w/2+0.15} z={roomZ-0.65} w={0.3} d={d-1.3} color={p.wall} accent={p.accent}/>
+      <Wall x={x+w/2-0.15} z={roomZ-0.65} w={0.3} d={d-1.3} color={p.wall} accent={p.accent}/>
+    </>}
+    {station.id==='projects'
+      ? <group name="Warm clear-span entrance — no freestanding support posts">
+          <Block position={[x,3.48,portalZ]} size={[3.45,.22,.32]} color={p.metal} />
+          <LightBar position={[x,3.37,portalZ+.18]} size={[3.25,.045,.035]} color={p.accent}/>
+        </group>
+      : <Portal x={x} z={portalZ} width={3.0} height={3.6} metal={p.metal} accent={p.accent}/>}
+    <WorldText position={[x,3.92,portalZ+0.14]} size={0.20} color={p.light}>{station.number}  /  {station.shortName.toUpperCase()}</WorldText>
+    {!imported && <mesh position={[x,0.025,roomZ+0.7]} rotation={[-Math.PI/2,0,0]}><ringGeometry args={[1.55,1.62,60]}/><meshBasicMaterial color={p.accent} side={THREE.DoubleSide} transparent opacity={0.52}/></mesh>}
     {children}
-    <pointLight position={[x,3.3,z-1]} color={p.light} intensity={2.2} distance={7}/>
+    <pointLight position={[x,3.3,roomZ-1]} color={p.light} intensity={2.2} distance={9}/>
   </group>;
 }
-function SystemsRoom({selectedNode,onSelectNode,active}) {
+function SystemsRoom({onAssetReady}) {
   const p=palette.systems;
   return <Lab station={STATIONS[0]}>
     {/* Custom user-supplied scene is the architectural centerpiece of Room 01.
@@ -130,7 +158,7 @@ function SystemsRoom({selectedNode,onSelectNode,active}) {
     <Suspense fallback={<group position={[-9,1.4,-7.58]}>
       <mesh><boxGeometry args={[5.15,2.8,4.8]}/><meshBasicMaterial color={p.accent} wireframe transparent opacity={0.24}/></mesh>
     </group>}>
-      <SystemsRoomAsset />
+      <SystemsRoomAsset onAssetReady={onAssetReady} />
     </Suspense>
     <pointLight position={[-9,3.45,-7]} color="#ffebc6" intensity={1.9} distance={7.5}/>
     <pointLight position={[-9,3.2,-9.4]} color={p.accent} intensity={1.3} distance={6}/>
@@ -138,49 +166,157 @@ function SystemsRoom({selectedNode,onSelectNode,active}) {
       <LightBar position={[x,0.045,-4.56]} size={[0.08,0.03,1.4]} color={p.accent}/>
       <LightBar position={[x,0.045,-7.0]} size={[0.08,0.03,1.5]} color={p.accent}/>
     </group>)}
-    <SystemsHologram active={active} selectedNode={selectedNode} onSelectNode={onSelectNode}/>
+    {/* Inspection UI is anchored at the actual center of Sala 1, only after E. */}
   </Lab>;
 }
-function DataRoom() {
+/** An enclosed, readable boundary around the actual Analytics GLB footprint.
+ * Side and rear walls align with the pre-existing solid world colliders.
+ * The front is closed EXCEPT for the central 3.3m corridor doorway.
+ * Translucent roof glazing allows the orbit camera to recover when zoomed out.
+ */
+function AnalyticsEnclosure() {
   const p=palette.data;
-  return <Lab station={STATIONS[1]}>
-    {[[-2.6,-14.5],[2.6,-14.5],[-2.6,-12.1],[2.6,-12.1]].map(([x,z],i)=><group key={i}>
-      <Block position={[x,1.1,z]} size={[0.58,2.2,0.58]} color={p.metal}/>
-      <LightBar position={[x,2.25,z]} size={[0.53,0.12,0.53]} color={p.light}/>
-    </group>)}
-    <mesh position={[0,3.92,-13.85]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[2.15,0.07,8,64]}/><meshBasicMaterial color={p.accent}/></mesh>
-    {Array.from({length:5},(_,i)=><mesh key={i} position={[-1.38+i*.69,.55+(i%3)*.27,-12.2]}>
-      <cylinderGeometry args={[0.19,0.23,0.9+(i%3)*.54,10]}/><meshStandardMaterial color="#403b74" emissive={p.accent} emissiveIntensity={0.35} transparent opacity={0.85}/>
-    </mesh>)}
-    <DataHologram/>
+  const center=-15.25, depth=9.45, height=4.8;
+  const front=-10.51, back=-20.14;
+  return <group name="Analytics laboratory architectural enclosure">
+    <Wall x={-4.17} z={center} w={0.28} d={depth+0.2} h={height} color="#1b2143" accent={p.accent}/>
+    <Wall x={4.17} z={center} w={0.28} d={depth+0.2} h={height} color="#1b2143" accent={p.accent}/>
+    <Wall x={0} z={back} w={8.48} d={0.30} h={height} color="#1b2143" accent={p.accent}/>
+    <Wall x={-2.91} z={front} w={2.5} d={0.28} h={height} color="#242c54" accent={p.accent}/>
+    <Wall x={2.91} z={front} w={2.5} d={0.28} h={height} color="#242c54" accent={p.accent}/>
+    {/* Lintel above doorway; no obstruction at walking height. */}
+    <Block position={[0,4.35,front]} size={[3.32,0.9,0.28]} color="#34335d" metalness={0.68}/>
+    <LightBar position={[0,4.78,front+0.23]} size={[3.35,0.045,0.04]} color="#b8b5ff"/>
+    {/* Roof beams and translucent glass cap make a closed laboratory without
+        making the third-person camera unusable at large zoom. */}
+    <Block position={[-3.99,4.86,center]} size={[0.28,0.18,depth+0.2]} color="#3a3f67"/>
+    <Block position={[3.99,4.86,center]} size={[0.28,0.18,depth+0.2]} color="#3a3f67"/>
+    {[-18.65,-15.25,-11.85].map((z)=><Block key={z} position={[0,4.87,z]} size={[8.05,0.17,0.25]} color="#474b78"/>)}
+    <mesh position={[0,4.89,center]} rotation={[-Math.PI/2,0,0]}>
+      <planeGeometry args={[7.7,depth-0.1]}/>
+      <meshBasicMaterial color="#636fa9" side={THREE.DoubleSide} opacity={0.14} transparent depthWrite={false}/>
+    </mesh>
+    {[-3.64,3.64].map(x=><LightBar key={x} position={[x,4.72,center]} size={[0.038,0.036,depth-0.8]} color="#a8a5fa"/>)}
+    <pointLight position={[0,4.05,-15.35]} color="#bbb1ff" intensity={1.9} distance={10}/>
+    <pointLight position={[-3.25,3.15,-18.1]} color="#8d7dfa" intensity={0.85} distance={5}/>
+    <pointLight position={[3.25,3.15,-13.4]} color="#78ddec" intensity={0.8} distance={5}/>
+    <WorldText position={[0,4.05,front+0.2]} size={0.19} color="#ddd4ff">NEXUS ANALYTICS / ROOM 02</WorldText>
+  </group>;
+}
+function DataRoom({playerRef,active,selectedSkill,onSelectSkill,reducedMotion,onAssetReady,lang}) {
+  const [platformReady,setPlatformReady]=useState(false);
+  const [hologramsReady,setHologramsReady]=useState(false);
+  const onPlatformLoaded=useCallback(()=>setPlatformReady(true),[]);
+  const onHologramsLoaded=useCallback(()=>setHologramsReady(true),[]);
+  const analyticsModelReady=platformReady&&hologramsReady;
+  useEffect(()=>{if(analyticsModelReady)onAssetReady?.('data');},[analyticsModelReady,onAssetReady]);
+  return <Lab station={STATIONS[1]} imported>
+    <ImportedRoomAsset id="data" preload playerRef={playerRef} onLoaded={onPlatformLoaded}/>
+    <Suspense fallback={null}><AnalyticsHolograms onLoaded={onHologramsLoaded} reducedMotion={reducedMotion} selectedSkill={selectedSkill} inspecting={active}/></Suspense>
+    <AnalyticsEnclosure/>
+    {/* These components stay invisible until visitors approach from the
+        walkable aisles around the central physical analytics core. */}
+    <AnalyticsRoomUI active={active && analyticsModelReady} selectedSkill={selectedSkill} onSelectSkill={onSelectSkill} reducedMotion={reducedMotion} lang={lang}/>
   </Lab>;
 }
-function ProjectsRoom(){
+/** Closed NEXUS Warm laboratory with a visible threshold and breathable 3.4m portal.
+ * Outer enclosure matches world-logic.js; central podium and pillars remain
+ * exactly where Meshy/mesh-collider data place them. Roof is translucent to
+ * keep third-person orbital camera usable inside the room.
+ */
+function ProjectsEnclosure(){
   const p=palette.projects;
-  return <Lab station={STATIONS[2]}>
-    {[6.4,9,11.6].map((x,i)=><group key={i}>
-      <Block position={[x,0.55,-6.35]} size={[0.75,1.1,1.2]} color="#554133"/>
-      <Block position={[x,1.15,-6.35]} size={[1.03,0.14,1.36]} color={p.metal}/>
-      <LightBar position={[x,1.24,-6.35]} size={[0.76,0.025,1.0]} color={p.accent}/>
+  const x=IMPORTED_ROOMS.projects.position[0];
+  const center=-8.2, depth=9.33, height=4.8, front=-3.47, back=-12.94;
+  return <group name="NEXUS Warm gallery — shifted east, open central approach">
+    {/* Actual room walls, not freestanding columns in the walkway. */}
+    <Wall x={x-4.17} z={center} w={.28} d={depth+.2} h={height} color="#3c2823" accent={p.accent}/>
+    <Wall x={x+4.17} z={center} w={.28} d={depth+.2} h={height} color="#3c2823" accent={p.accent}/>
+    <Wall x={x} z={back} w={8.48} d={.3} h={height} color="#3c2823" accent={p.accent}/>
+    <Wall x={x-2.93} z={front} w={2.52} d={.28} h={height} color="#47352d" accent={p.accent}/>
+    <Wall x={x+2.93} z={front} w={2.52} d={.28} h={height} color="#47352d" accent={p.accent}/>
+    <Block position={[x,4.37,front]} size={[3.35,.87,.30]} color="#493a33" metalness={.62}/>
+    <LightBar position={[x,4.82,front+.22]} size={[3.40,.06,.045]} color="#ffc888"/>
+    {/* A flush threshold; no structural column intercepts the corridor. */}
+    <Block position={[x,-.27,-2.92]} size={[3.46,.41,1.06]} color="#302821" metalness={.24}/>
+    <LightBar position={[x,0.011,-2.90]} size={[3.13,.024,.025]} color="#f2b877"/>
+    {[-3.66,3.66].map(offset=><group key={offset}>
+      <LightBar position={[x+offset,.027,center]} size={[.042,.045,depth-.8]} color="#e8a76f"/>
+      <LightBar position={[x+offset,4.68,center]} size={[.045,.042,depth-.8]} color="#c68553"/>
     </group>)}
-    {[-1,1].map(d=><mesh key={d} position={[9+d*2.4,3.75,-7]} rotation={[Math.PI/2,0,0]}>
-      <torusGeometry args={[0.75,0.06,6,28]}/><meshBasicMaterial color={p.accent}/>
-    </mesh>)}
-    <ProjectsHologram/>
+    <Block position={[x-3.95,4.90,center]} size={[.26,.15,depth+.2]} color="#644338"/>
+    <Block position={[x+3.95,4.90,center]} size={[.26,.15,depth+.2]} color="#644338"/>
+    {[-11.55,-8.2,-4.75].map(z=><Block key={z} position={[x,4.91,z]} size={[8.05,.14,.22]} color="#6b4c3b"/>)}
+    <mesh position={[x,4.92,center]} rotation={[-Math.PI/2,0,0]}>
+      <planeGeometry args={[7.76,depth-.10]}/>
+      <meshBasicMaterial color="#c39169" transparent opacity={.10} side={THREE.DoubleSide} depthWrite={false}/>
+    </mesh>
+    {/* Illuminated corridor rail markers are flush, not physical obstructions. */}
+    {[-1.78,1.78].map(offset=><LightBar key={offset}
+      position={[x+offset,0.018,-3.17]} size={[.06,.025,.48]} color="#f5b87c"/>)}
+    <pointLight position={[x,4.15,-8.1]} color="#ffd2a0" intensity={1.4} distance={11}/>
+    <WorldText position={[x,4.05,front+.22]} size={.18} color="#ffdfae">NEXUS WARM / ROOM 03</WorldText>
+  </group>;
+}
+function ProjectsRoom({playerRef,onAssetReady,inspectionRoom,activeProjectId,reducedMotion,onRequestProject,lang,forceLoad=false}) {
+  const p = palette.projects;
+  return <Lab station={STATIONS[2]} imported>
+    <ImportedRoomAsset id="projects" preload playerRef={playerRef} onLoaded={()=>onAssetReady?.('projects')}/>
+    <ProjectsEnclosure/>
+    <pointLight position={[12.5,3.7,-8.3]} color="#ffc27c" intensity={2.4} distance={10}/>
+    <pointLight position={[10.5,3.0,-10.1]} color={p.accent} intensity={1.0} distance={7}/>
+    {/* Three separately optimized project GLBs hover over their existing
+        Meshy display pillars. Press E or click when close to inspect one. */}
+    <ProjectShowcases playerRef={playerRef} inspectionRoom={inspectionRoom}
+      activeProjectId={activeProjectId} reducedMotion={reducedMotion}
+      onInspect={onRequestProject} lang={lang} forceLoad={forceLoad}/>
+
   </Lab>;
 }
-export default function Complex({selectedNode,onSelectNode,activeRoom}){
+/** Illuminated circulation paths leading from the hub into all three labs.
+ * These have no colliders and remain level with the existing floor.
+ */
+function GuidancePaths(){
+  const routes=[
+    {color:'#53d8ef',label:'01 / SYSTEMS  ←',x:-5.3,z:-3.2,len:5.4,axis:'x'},
+    {color:'#a994f8',label:'02 / ANALYTICS  ↑',x:0,z:-8.2,len:7.8,axis:'z'},
+    {color:'#f0b579',label:'→  03 / WARM',x:8.2,z:-3.2,len:8.4,axis:'x'},
+  ];
+  return <group name="Illuminated accessible wayfinding to all three laboratories">
+    {routes.map(r=><group key={r.label}>
+      <mesh position={[r.x,0.012,r.z]} rotation={[-Math.PI/2,0,0]}>
+        <planeGeometry args={r.axis==='x'?[r.len,0.045]:[0.045,r.len]}/>
+        <meshBasicMaterial color={r.color} transparent opacity={0.76} side={THREE.DoubleSide}/>
+      </mesh>
+      {[-1,0,1].map(k=><mesh key={k} position={[r.axis==='x'?r.x+k:0,0.017,r.axis==='z'?r.z+k:r.z]} rotation={[-Math.PI/2,0,r.axis==='x'?-Math.PI/2:0]}>
+        <coneGeometry args={[0.16,0.26,3]}/><meshBasicMaterial color={r.color} transparent opacity={0.64} side={THREE.DoubleSide}/>
+      </mesh>)}
+      <Text position={[r.x,0.055,r.z]} rotation={[-Math.PI/2,0,0]} fontSize={0.21} color={r.color} anchorX="center" anchorY="middle">{r.label}</Text>
+    </group>)}
+  </group>;
+}
+export default function Complex({selectedNode,onSelectNode,activeRoom,consoleNearby,analyticsNearby,projectsNearby,inspectionRoom,lang,onCloseInspection,onSelectSlide,selectedSlides,selectedAnalyticsSkill,onSelectAnalyticsSkill,reducedMotion,playerRef,onAssetReady,onRequestProject,activeProjectId,profileNearby,onOpenProfile}){
   return <group>
     <color attach="background" args={['#070b13']}/>
     <fog attach="fog" args={['#070b13',33,65]}/>
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-0.49,-3]} receiveShadow><planeGeometry args={[80,80]}/><meshStandardMaterial color="#080f18" roughness={0.92}/></mesh>
     <gridHelper args={[54,54,'#274254','#142738']} position={[0,-0.476,-3]}/>
     <Floor x={0} z={-7.2} w={3.7} d={10.0} color="#213646" accent="#4b6672"/>
-    <Floor x={-5.55} z={-3.35} w={7.4} d={3.25} color="#233a47" accent="#506775"/>
-    <Floor x={5.55} z={-3.35} w={7.4} d={3.25} color="#233a47" accent="#506775"/>
+    <Floor x={-5.55} z={-3.35} w={7.4} d={4.2} color="#233a47" accent="#506775"/>
+    <Floor x={7.6} z={-3.35} w={11.5} d={4.2} color="#233a47" accent="#506775"/>
     <Hub/>
-    <SystemsRoom selectedNode={selectedNode} onSelectNode={onSelectNode} active={activeRoom==='systems'}/>
-    <DataRoom/>
-    <ProjectsRoom/>
+    <Suspense fallback={null}>
+      <HubCareerSheet lang={lang} nearby={profileNearby} onOpen={onOpenProfile} reducedMotion={reducedMotion} onAssetReady={onAssetReady}/>
+    </Suspense>
+    <GuidancePaths/>
+    <AmbientFX reducedMotion={reducedMotion} playerRef={playerRef} activeRoom={activeRoom}/>
+    <SystemsRoom onAssetReady={onAssetReady}/>
+    <DataRoom playerRef={playerRef} active={inspectionRoom==='data'} selectedSkill={selectedAnalyticsSkill} onSelectSkill={onSelectAnalyticsSkill} reducedMotion={reducedMotion} onAssetReady={onAssetReady} lang={lang}/>
+    <ProjectsRoom playerRef={playerRef} onAssetReady={onAssetReady} reducedMotion={reducedMotion}
+      inspectionRoom={inspectionRoom} activeProjectId={activeProjectId} onRequestProject={onRequestProject} lang={lang} forceLoad={activeRoom==='projects'}/>
+    {['systems'].map(id=><StationMarkers key={id} room={id} lang={lang}
+      active={inspectionRoom===id} selected={selectedSlides[id]} onSelect={onSelectSlide}/>)}
+    {inspectionRoom&&<InspectionPanel room={inspectionRoom} lang={lang} slide={selectedSlides[inspectionRoom]}
+      onSlide={onSelectSlide} onClose={onCloseInspection}/>}
   </group>;
 }

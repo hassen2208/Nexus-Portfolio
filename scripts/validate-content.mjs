@@ -18,10 +18,12 @@ assert.equal(detectRoom(PLAYER_SPAWN[0],PLAYER_SPAWN[2]),null,'Start in third-pe
 for(const s of STATIONS){
   const x=s.position[0],z=s.position[2];
   // Systems contains the imported central command desk, so validate a side aisle.
-  const enterX = s.id === 'systems' ? x-2 : x;
-  assert.ok(isWalkable(enterX,z+1.6),'Station '+s.id+' accessible interior must be open');
-  assert.equal(detectRoom(enterX,z+1.6),s.id,'Entering '+s.id+' should update active room');
-  assert.equal(detectRoom(x,z+3.1),null,'Exiting '+s.id+' should update active room');
+  const enterX = s.id === 'systems' ? x-2 : s.id === 'data' ? -3.2 : x;
+  const enterZ = s.id === 'data' ? -13.4 : z+1.6;
+  const exitZ = s.id === 'data' ? -10.3 : z+4.3;
+  assert.ok(isWalkable(enterX,enterZ),'Station '+s.id+' accessible interior must be open');
+  assert.equal(detectRoom(enterX,enterZ),s.id,'Entering '+s.id+' should update active room');
+  assert.equal(detectRoom(x,exitZ),null,'Exiting '+s.id+' via portal should update active room');
 }
 const avatar=new URL('../public/models/hassen-avatar.glb',import.meta.url);
 assert.ok(existsSync(avatar),'Custom avatar GLB missing');

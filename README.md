@@ -1,153 +1,148 @@
-# NEXUS — Spatial Portfolio
+# NEXUS — A portfolio you can explore
 
-**An immersive 3D experience for exploring software engineering, data, and human-centered technology.**
+**Software engineering · Data analytics · Technology operations**  
+**By Hassen Ortiz** · Cali, Colombia  
+[LinkedIn](https://www.linkedin.com/in/hassen-ortiz/) · [GitHub](https://github.com/hassen2208) · [Source repository](https://github.com/hassen2208/Nexus-Portfolio)
 
-NEXUS reimagines a traditional developer portfolio as an explorable futuristic operations center. Instead of scrolling through sections, visitors control an animated character, navigate interconnected environments, and discover technical ideas through interactive holographic interfaces.
+NEXUS is an **interactive, bilingual 3D portfolio** built with React, Three.js and React Three Fiber. Instead of scrolling through a conventional résumé site, visitors explore a futuristic hub through an animated third-person character, enter three themed environments and discover the work and ideas behind each space.
 
-The project combines **real-time 3D development, frontend engineering, interaction design, and technical storytelling**. Each environment represents a different aspect of my work: building systems, understanding data, and delivering operational solutions.
+**Current version: v0.13.9** · **Status: Active development / preparing public deployment**
 
-**Current version:** `v0.8.3` · **Project stage:** Active development — Sprint 1 & 2 prototype
+> A live demo link will be added when the actual Vercel deployment and browser-based QA are confirmed. This repository is currently a project showcase, not a claim of production-ready performance.
 
-> **Live demo:** Public deployment is being prepared. You can run the current prototype locally using the instructions below.
+## Explore the world
 
-## Explore NEXUS
-
-The experience begins with an aerial introduction to the complex, then transitions into a continuous **third-person exploration mode**. Visitors can walk or run through the central hub, enter themed rooms, reposition the camera, and interact with information presented inside the 3D world.
-
-| Environment | Professional focus | Current experience |
+| Environment | What it represents | What you can do |
 | --- | --- | --- |
-| **The Builder — Systems & Architecture** | Software architecture, frontend/backend responsibilities, integrations | Detailed imported sci-fi command room (`Sala 1`) and an interactive, four-node architecture hologram |
-| **The Analyst — Data & Analytics** | SQL, reporting, visualization, analytical reasoning | Distinct data-themed 3D environment and a holographic visualization concept |
-| **The Operator — Projects & Operations** | Project delivery, workflow design, operational problem-solving | Mission-control-inspired environment with preliminary portfolio content |
+| **00 — The Nexus Core** | An introduction to the person behind the work | Interact with a floating CV hologram, review the included résumé, and open LinkedIn |
+| **01 — The Builder** | Software architecture and interactive development | Inspect the Systems console for React/3D work, modular design, integrations and quality practices |
+| **02 — The Analyst** | Data, SQL, business intelligence and practical analysis | Explore a split, web-optimized static platform and a continuously rotating holographic data core, with interactive SQL, Power BI, reporting and forecasting projections |
+| **03 — The Operator** | Project coordination and real operational work | Approach three illuminated, rotating 3D project showcases to explore **EcoVision**, **Alfalfa** and my ongoing **demand-forecasting thesis** |
 
-**Scope note:** The Builder is the first interactive content station. The Analyst and The Operator are functional navigation destinations with visual content previews; deeper dashboards and complete case studies are planned for Sprint 3.
+### Selected work
 
-## Features implemented
+**EcoVision — Academic project coordination.** Project scope, deliverable planning, coordination and documentation in a university context. This is an academic case study, not a commercial deployment claim.
 
-- **Continuous third-person navigation:** an aerial opening followed by camera-relative movement throughout the complex.
-- **Animated 3D character:** a skinned, Mixamo-compatible avatar using authored **Walking** and **Running** clips, with smooth animation blending.
-- **Player-controlled camera:** mouse/touch orbit, adjustable zoom, and camera recentering behind the character.
-- **Spatial environment:** a central hub, connected laboratories, differentiated lighting and materials, and the imported `Sala 1` room model.
-- **World interaction:** walkable zones, doorway detection, basic collision boundaries, and clickable holographic architecture nodes.
-- **World-space information:** Three.js geometry and Drei text create floating panels within the scene rather than treating 3D as a decorative background.
-- **Usability considerations:** contextual control hints, basic touch controls, loading feedback, and reduced-motion preference handling.
+**Alfalfa — Real-world technology operations.** Supporting and coordinating Toast POS, MarketMan, purchasing workflows, team enablement and process documentation for seven U.S. restaurant locations.
 
-The system is intentionally **frontend-only** at this stage. It does not require a database, authentication, or a production API.
+**Demand Forecasting — Thesis in progress.** Exploring approaches that account for seasonality, weather, holidays and historical patterns to support restaurant operations. No completed production deployment is claimed.
 
-## Technology stack
+## Highlights
 
-| Area | Technology |
+- **Two entry modes:** explore freely or start a bilingual ~74-second guided recruiter tour, with pause, skip, and next/previous controls. **Completing or exiting the tour returns to the landing page.**
+- **Reactive world:** gate lights and energy rings respond briefly to nearby visitors and room transitions. A visible energy footprint trail and soft glow now accompany the avatar while walking or running, without heavy postprocessing.
+- **Living Analytics core:** an independent static platform and rotating data-hologram assembly, now with enhanced 1536px source textures and evidence-led wall projections.
+- **3D navigation:** camera-relative movement, smooth turns, adjustable third-person camera and authored Mixamo **Walking / Running** clips.
+- **Spatial interaction:** approach a console, press **E** (or the mobile interaction control), enter a focused first-person reading view and return with **Escape**.
+- **Career hologram:** centrally displayed 3D CV rotating continuously between upper and lower light projectors, and accessible HTML résumé viewer with LinkedIn and PDF actions.
+- **Floating project gallery:** individually rotating models with soft levitation, a light beam and proximity-based inspection.
+- **Bilingual experience:** English and Spanish for onboarding, navigation, core capabilities and project descriptions.
+- **Mobile controls:** on-screen analogue joystick, run toggle, zoom and contextual interaction buttons.
+- **Opt-in room ambience:** calm, distinct sound layers for each of the three labs and central hub, with smooth crossfades and a mute control.
+- **Accessibility considerations:** reduced-motion support, contextual hints, focus styles and loading feedback.
+
+## Tech stack
+
+| Layer | Technologies |
 | --- | --- |
 | Application | React 19, JavaScript, Vite 7 |
-| 3D rendering | Three.js, React Three Fiber |
-| 3D helpers and assets | Drei, GLB/glTF |
-| Avatar animation | Three.js `AnimationMixer`, `SkeletonUtils`, Mixamo-compatible clips |
-| State and interaction | React hooks, per-frame refs, custom movement and collision logic |
-| Version control | Git, GitHub |
-| Hosting target | Vercel |
+| WebGL | Three.js, React Three Fiber, Drei |
+| Content & assets | glTF/GLB, optimized Meshy geometry and textures, Mixamo-compatible character rig |
+| State / logic | React hooks, per-frame refs, camera-relative movement, custom collision boundaries |
+| Delivery | Git, GitHub, GitHub Actions, Vercel configuration |
 
-## Controls
-
-| Input | Action |
-| --- | --- |
-| `W` / `A` / `S` / `D` or arrow keys | Move relative to the camera |
-| `Shift` + movement | Run |
-| Drag on the 3D scene | Orbit the camera around the avatar |
-| Mouse wheel, `+` / `−` or on-screen zoom buttons | Zoom in and out |
-| `R` | Recenter the camera behind the avatar |
-| `E` (inside The Builder) | Cycle through architecture nodes |
-| Click a Systems hologram node | Select a component to inspect |
-| `H` | Show or hide the controls guide |
-
-Room transitions are spatial: **walk through a doorway** to enter or leave a laboratory. The camera stays in third person.
+NEXUS is currently a frontend-only project. No database, authentication system or production backend is required to explore the experience.
 
 ## Run locally
 
-**Requirements:** Node.js **20.19+** or **22.12+**, npm, and a browser with WebGL support.
+**Requirements:** Node.js **20.19+** or **22.12+**, npm and a WebGL-capable browser.
 
 ```bash
 git clone https://github.com/hassen2208/Nexus-Portfolio.git
 cd Nexus-Portfolio
-
-npm ci
+npm install
 npm run check
 npm run dev
 ```
 
-Open the development address printed by Vite (typically `http://localhost:5173`).
+Vite normally serves the application at `http://localhost:5173`.
 
-To create and inspect a production build:
+To test a release build:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-`npm run check` validates the content configuration, avatar/animation assets, movement logic, and room data. It **does not replace browser testing** of rendering quality, frame rate, or animation behavior.
+**Note:** The linked remote repository may still be an older version until v0.13.9 has been pushed. The downloadable v0.13.9 project includes the latest implementation.
 
-## Project architecture
+## Controls
 
-```text
-src/
-├── App.jsx                   Application state and HUD
-├── components/
-│   └── Scene.jsx             Canvas, player movement and camera
-├── content/
-│   ├── locomotion.js         Camera-relative movement calculations
-│   ├── stations.js           Station metadata and spatial settings
-│   └── world-logic.js        Room detection and collision boundaries
-├── hooks/
-│   └── useReducedMotion.js   Motion preference support
-└── three/
-    ├── Avatar.jsx           Rigged character and animation blending
-    ├── Complex.jsx          Central hub and themed environments
-    ├── Holograms.jsx        Spatial panels and interactive content
-    └── SystemsRoomAsset.jsx Imported Sala 1 environment
+| Input | Action |
+| --- | --- |
+| **WASD / arrows** | Move relative to the camera |
+| **Shift** | Run |
+| **Mouse drag / touch drag** | Orbit camera |
+| **Wheel / + / −** | Zoom |
+| **R** | Recenter the camera behind the avatar |
+| **E** near a station | Interact or open an inspection |
+| **E / arrow keys** during inspection | Navigate sections |
+| **Escape** | Close inspection / résumé dialog |
+| **EN / ES** | Switch language |
+| **Guided Tour** | Start a bilingual cinematic recruiter overview from the landing or HUD; on completion, finish or skip, return to the landing |
+| **Sound button** | Opt into or mute ambient audio |
+| **Mobile joystick** | Analogue movement, plus on-screen interaction and running controls |
 
-public/models/               Character and environment GLB files
-scripts/                     Content, rig, movement and room validation
-docs/                        Architecture, Scrum tracking and QA notes
-```
+## Architecture
 
-The player controller updates position independently from the character's facing angle, allowing responsive camera-relative movement while the avatar turns smoothly toward its travel direction. Collision and room detection currently use lightweight spatial checks rather than a full physics engine.
+- `src/components/Scene.jsx` — camera, movement and player interaction.
+- `src/three/Complex.jsx` — hub, laboratories, enclosures and wayfinding.
+- `src/three/HubCareerSheet.jsx` — floating custom CV hologram.
+- `src/three/ProjectShowcases.jsx` — three independent project exhibits.
+- `src/three/AnalyticsHolograms.jsx` — isolated rotating Meshy data assembly and procedural emissive rings.
+- `src/components/GuidedTour.jsx` / `src/content/guided-tour.js` — bilingual guided tour, camera vantages and tour content.
+- `src/three/AmbientFX.jsx` — low-cost reactive entrance pulses and light cues.
+- `src/three/PlayerTrail.jsx` — reusable footstep effects and avatar-following light, animated without allocating geometry each frame.
+- `src/hooks/useRoomAmbience.js` — low-volume soundscapes and crossfades.
+- `src/components/TouchJoystick.jsx` — mobile input without per-pointer React scene rerenders.
+- `src/content/experience-copy.js` — English/Spanish capabilities and evidence-based messaging.
+- `scripts/` — asset, locomotion, room and content validation.
+- [`docs/RELEASE_v0.13.5_AND_DEPLOYMENT.md`](docs/RELEASE_v0.13.5_AND_DEPLOYMENT.md) — release and deployment checklist.
 
-## Development roadmap
+## Engineering notes & limitations
 
-NEXUS is organized as an **eight-week academic project**, using four two-week Scrum sprints:
+The project uses **walkable room geometry** and lightweight baked occupancy colliders rather than a full physics engine. The CV Meshy model was reduced from **56.81 MiB to 7.01 MiB** in v0.13.5; the character, rooms and other exhibits remain comparatively heavy. The GLBs are optimized through geometry and texture changes, **not falsely described as Draco-compressed**.
 
-| Sprint | Focus | State |
-| --- | --- | --- |
-| **01 — Foundations & Architecture** | Requirements, wireframes, project setup, 3D prototype and asset pipeline | Implemented in source; formal acceptance evidence still being consolidated |
-| **02 — Building the World** | Hub, themed environments, third-person navigation, camera, avatar and first interactive station | Implemented in source; iterative QA and refinement ongoing |
-| **03 — Interactive Systems** | Data exploration, complete case studies, expanded station interactions and first usability evaluations | Planned |
-| **04 — Testing & Release** | Accessibility, mobile usability, performance, usability testing with at least three participants, documentation and public deployment | Planned |
+Automated scripts check asset integrity, locomotion and reachable paths, but **do not prove browser rendering, mobile FPS or accessibility compliance**. A production build, public deployment and usability testing on real devices remain release gates.
 
-### Engineering documentation
+All 3D assets, textures and résumé content should be used subject to their applicable rights and permissions. No open-source license is declared for the repository at this time.
 
-- [Sprint 1 & 2 progress and acceptance review](docs/SPRINT_1_2.md)
-- [Product backlog](docs/ISSUES.csv)
-- [Technical architecture](docs/ARCHITECTURE.md)
-- [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
-- [QA test plan](docs/QA_TEST_PLAN.md)
-- [Animation system and v0.8.3 fix](docs/ANIMATION_FIX_v0.8.3.md)
+### v0.13.6 — Centered CV, dual hologram and restored editorial cover
 
-## Current limitations and next steps
+The floating CV now sits above the **central hub console** rather than behind it, turns a full 360° approximately every 6.6 seconds, and has projection emitters **above and below**. The main editorial landing (portrait, large NEXUS wordmark, original hero and gated Enter button) is preserved. The hub sign was moved away from the CV sightline. Navigation, sound, mobile joystick and laboratory assets are unchanged.
 
-- The avatar contains authored **Walking** and **Running** animations, but **Idle** is currently a derived static resting pose rather than a separately authored animation.
-- Data & Analytics and Projects & Operations need their full interactive content.
-- Room models and avatar textures still require performance profiling and optimization across devices.
-- Formal usability results and an independently verified public Vercel deployment are not yet included in this repository.
 
-These are tracked development tasks, not features presented as complete.
+### v0.13.7 — Living Analytics, reactive world and guided tour
 
-## About the project
+- Split Analytics into two optimized GLBs: **stationary platform** (8.41 MiB; 375,126 triangles) and **continuously rotating hologram assembly** (11.37 MiB; 512,594 triangles). The original inputs were 76.86 and 131.99 MiB. These are standard GLB files with resized textures and geometry simplification; **Draco was not applied**.
+- Updated Analytics occupancy colliders from the static platform; rotating holograms never block the player. Existing Systems and Warm routes remain intact.
+- Added 5-stage, ~74-second EN/ES guided recruiter presentation, optional at entry and retriggerable from the world HUD. Movement pauses and the player stays put. From v0.13.8, the tour ends back on the editorial landing rather than resuming exploration automatically.
+- Added proximity-triggered light pulses, brief entrance ripples, and subtle floor-strip sweeps. Reduced-motion preferences are respected.
+- Existing portrait-led editorial landing, CV hologram, audio, joystick and walking/running clips are retained.
 
-NEXUS is both a technical portfolio and an exploration of how spatial interaction can communicate professional work. Its core design challenge is to make a 3D environment **useful for navigation and discovery**, rather than purely visual.
+**Visual QA is still required:** model orientation, spinning geometry, mobile FPS, camera path, and final production build have not been verified in a live WebGL browser in this environment.
 
-**Created by Hassen David Ortiz Alvarez**  
-Software Engineering · Data & Analytics · Technology Operations  
-[GitHub profile](https://github.com/hassen2208)
 
----
+### v0.13.9 — Guided Tour and adaptive footsteps hotfix
+- Fixed an invisible landing after the guided tour ends or is skipped by remounting the editorial landing on return.
+- Footstep glow now transitions through the Systems cyan, Analytics violet and Projects amber palettes as the player approaches each room.
+- See [v0.13.9 regression checks and QA notes](docs/RELEASE_v0.13.9_TOUR_HOME_AND_TRAIL_PALETTE.md).
 
-*3D character, animation, and environment files are project assets. Please verify the applicable rights and licenses before redistributing or reusing them; this repository does not currently declare an open-source license.*
+### v0.13.8 — Original editorial landing, player glow and higher-fidelity labs
+
+- Removed the added standalone ABOUT and DISCIPLINES pages from the landing; the original monochrome, portrait-led cover and its header, EN/ES switch, free-exploration and guided-tour options remain. Retouched mobile portrait positioning so the subject stays inside the cover.
+- Guided Tour now returns the visitor to the **landing page** after completion, manual exit or skip; the hero is ready for a new session without downloading models again. Corrected the final navigation button's conflicting translation key.
+- Added a genuine **player-following** light pool and small, fading ground rings at movement intervals. These complement rather than replace the doorway pulses. Effects stop emitting when the player stops and respect reduced-motion preferences.
+- Reintroduced higher-quality original Meshy textures at **1536 px** for the Analytics platform and hologram assembly and **1280 px** for NEXUS Warm. Geometry and collider transforms are unchanged. The build now targets desktop DPR up to 1.85 and mobile up to 1.35 for clearer rendering at a moderate GPU cost.
+- No Draco encoding claims: upgraded resources remain standard GLB. Quality depends on actual browser/GPU and must be confirmed visually.
+- See [v0.13.8 release and QA notes](docs/RELEASE_v0.13.8_EDITORIAL_GLOW_VISUAL_QUALITY.md).
