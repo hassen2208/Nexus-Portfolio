@@ -1,0 +1,62 @@
+[
+  {
+    "asset": "sala-1.glb",
+    "sourceMiB": 137.356,
+    "webMiB": 18.527,
+    "sizeReductionPercent": 86.5,
+    "triangles": 851088,
+    "vertices": 422288,
+    "dracoEncoded": false,
+    "format": "GLB 2.0 (standard geometry, JPEG textures where supplied)"
+  },
+  {
+    "asset": "nexus-analytics-hub-web.glb",
+    "sourceMiB": 62.213,
+    "webMiB": 13.229,
+    "sizeReductionPercent": 78.7,
+    "triangles": 561185,
+    "vertices": 294173,
+    "dracoEncoded": false,
+    "format": "GLB 2.0 (standard geometry, JPEG textures where supplied)"
+  },
+  {
+    "asset": "nexus-warm-web.glb",
+    "sourceMiB": 177.072,
+    "webMiB": 13.675,
+    "sizeReductionPercent": 92.3,
+    "triangles": 590164,
+    "vertices": 354682,
+    "dracoEncoded": false,
+    "format": "GLB 2.0 (standard geometry, JPEG textures where supplied)"
+  },
+  {
+    "asset": "ecovision-web.glb",
+    "sourceMiB": 40.593,
+    "webMiB": 7.387,
+    "sizeReductionPercent": 81.8,
+    "triangles": 403661,
+    "vertices": 145430,
+    "dracoEncoded": false,
+    "format": "GLB 2.0 (standard geometry, JPEG textures where supplied)"
+  },
+  {
+    "asset": "alfalfa-web.glb",
+    "sourceMiB": 5.55,
+    "webMiB": 3.054,
+    "sizeReductionPercent": 45.0,
+    "triangles": 167248,
+    "vertices": 79611,
+    "dracoEncoded": false,
+    "format": "GLB 2.0 (standard geometry, JPEG textures where supplied)"
+  },
+  {
+    "asset": "tesis-web.glb",
+    "sourceMiB": 42.072,
+    "webMiB": 6.135,
+    "sizeReductionPercent": 85.4,
+    "triangles": 288171,
+    "vertices": 143828,
+    "dracoEncoded": false,
+    "format": "GLB 2.0 (standard geometry, JPEG textures where supplied)"
+  }
+]

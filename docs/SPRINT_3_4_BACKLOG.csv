@@ -1,0 +1,13 @@
+ID,Sprint,Priority,Story points (estimate),Original backlog mapping,Task,Acceptance criteria,Current status
+NEX-012,3,P0,5,HU-01,Landing gate loading and Enter,Entered only after avatar mixer and Sala 1 ready; intro starts on click,Implemented - review
+NEX-013,3,P0,3,HT-05 early,Safe Draco pipeline and decoder,Draco extension validated; backup; visual parity checked,Pipeline ready - encoding pending
+NEX-014,3,P0,5,HU-02 polish,Lighting materials and visual consistency,Two view captures per room; no unreadable panels,To Do
+NEX-015,3,P1,5,HT-04 HU-04,Analytics interaction,Clickable accessible skill/data cards,To Do
+NEX-016,3,P1,5,HU-05,Warm project showcases,Pillars display verifiable case studies,To Do
+NEX-017,3,P1,3,HU-07 HU-08,Accessible details + ESC,ESC and controls return to exploration,To Do
+NEX-018,4,P0,5,HT-05,Texture compression and performance,Size and GPU memory deltas with visual pass,To Do
+NEX-019,4,P0,8,HU-09,Mobile and accessibility,390x844 gesture usability no false clicks,To Do
+NEX-020,4,P1,2,HU-10,Downloadable verified CV,"Real current PDF, working CTA",Blocked - CV asset required
+NEX-021,4,P0,5,QA,Usability test 3+ people,Recorded observations and fixes,To Do
+NEX-022,4,P0,3,HT-06,Public Vercel + CI/CD,CI green production URL no model 404,To Do
+NEX-023,4,P0,2,Release,Recruiter documentation and demo,README screenshots video contact paths,To Do
