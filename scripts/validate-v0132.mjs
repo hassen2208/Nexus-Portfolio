@@ -8,7 +8,7 @@ const app=read('src/App.jsx'),scene=read('src/components/Scene.jsx');
 const showroom=read('src/three/ProjectShowcases.jsx');
 const complex=read('src/three/Complex.jsx');
 const css=read('src/styles.css');
-assert.ok(['0.13.2','0.13.3','0.13.4','0.13.5','0.13.6','0.13.7','0.13.8','0.13.9'].includes(JSON.parse(read('package.json')).version));
+assert.ok(['0.13.2','0.13.3','0.13.4','0.13.5','0.13.6','0.13.7','0.13.8','0.13.9','0.14.0'].includes(JSON.parse(read('package.json')).version));
 assert.deepEqual(PROJECT_SHOWCASES.map(p=>p.id),['ecovision','alfalfa','thesis']);
 for(const [lang,slides] of Object.entries({en:PORTFOLIO.en.projects,es:PORTFOLIO.es.projects})){
   assert.deepEqual(slides.map(s=>s.id),PROJECT_SHOWCASES.map(p=>p.id),`${lang} content matches physical models`);

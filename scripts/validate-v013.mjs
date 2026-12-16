@@ -4,7 +4,7 @@ import { isWalkable, detectRoom, STATIC_WALL_COLLIDERS } from '../src/content/wo
 import { IMPORTED_ROOMS } from '../src/content/imported-rooms.js';
 
 const text=file=>readFileSync(file,'utf8');
-assert.ok(['0.13.2','0.13.3','0.13.4','0.13.5','0.13.6','0.13.7','0.13.8','0.13.9'].includes(JSON.parse(text('package.json')).version));
+assert.ok(['0.13.2','0.13.3','0.13.4','0.13.5','0.13.6','0.13.7','0.13.8','0.13.9','0.14.0'].includes(JSON.parse(text('package.json')).version));
 // Outer walls and portal must match actual GLB bounds/collider coordinates.
 const projects=IMPORTED_ROOMS.projects;
 assert.equal(projects.position[0],12.5);

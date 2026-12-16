@@ -5,7 +5,7 @@ import { TOUR_STOPS } from '../src/content/guided-tour.js';
 
 const read = file => readFileSync(file,'utf8');
 const pkg=JSON.parse(read('package.json'));
-assert.equal(pkg.version,'0.13.9');
+assert.ok(['0.13.9','0.14.0'].includes(pkg.version));
 
 // 1) Tour regression: React must fully UNMOUNT the landing when entering,
 // otherwise its retained exiting=true CSS makes the next visit invisible and

@@ -5,7 +5,7 @@ import { COPY } from '../content/experience-copy.js';
  * All major models are prepared behind the page; entry unlocks only on actual
  * avatar + room mounts and no active/failed transfers.
  */
-export default function EntranceScreen({ready,entered,onEnter,reducedMotion,lang,onLanguageChange}){
+export default function EntranceScreen({ready,entered,unlock,onEnter,reducedMotion,lang,onLanguageChange}){
   const {active,progress,loaded,total,errors}=useProgress();
   const [exiting,setExiting]=useState(false);
   const enterTimer=useRef(null);
@@ -17,6 +17,7 @@ export default function EntranceScreen({ready,entered,onEnter,reducedMotion,lang
   const value=canEnter?100:active?Math.max(0,Math.min(99,Math.floor(progress))):total>0?99:0;
   const beginEntry=(mode='free')=>{
     if(!canEnter || exiting)return;
+    unlock();
     if(reducedMotion){onEnter(mode);return;}
     setExiting(true);
     enterTimer.current=window.setTimeout(()=>onEnter(mode),700);

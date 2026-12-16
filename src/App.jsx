@@ -58,13 +58,13 @@ export default function App(){
   const [projectsNearby,setProjectsNearby]=useState(false);
   const [nearProjectId,setNearProjectId]=useState(null);
   const [selectedSlides,setSelectedSlides]=useState(START_SLIDES);
-  const [playerPosition,setPlayerPosition]=useState({x:PLAYER_SPAWN[0],z:PLAYER_SPAWN[2]});
+  const coordinates=useRef(null);
   const [zoomDistance,setZoomDistance]=useState(5.4);
   const [help,setHelp]=useState(false);
   const touchDirectionRef=useRef({x:0,z:0});
   const [touchRun,setTouchRun]=useState(false);
   const reducedMotion=useReducedMotion();
-  const {enabled:soundEnabled,toggle:toggleSound}=useRoomAmbience({entered,roomId:tourStop?tourStop.room:roomId,reading:Boolean(inspectionRoom||profileOpen)});
+  const {enabled:soundEnabled,toggle:toggleSound,unlock,volume,setVolume}=useRoomAmbience({entered,roomId:tourStop?tourStop.room:roomId,reading:Boolean(inspectionRoom||profileOpen)});
 
   const room=STATIONS.find(s=>s.id===roomId)||null;
   const onRoomChange=useCallback(id=>{
@@ -75,7 +75,10 @@ export default function App(){
     if(id!=='projects'){setProjectsNearby(false);setNearProjectId(null);}
   },[]);
   const onZoomBy=useCallback(delta=>setZoomDistance(v=>Math.min(9.5,Math.max(2.1,v+delta))),[]);
-  const onPositionChange=useCallback(pos=>setPlayerPosition(pos),[]);
+  const onPositionChange=useCallback(pos=>{
+    const label = 'X '+pos.x.toFixed(1)+' / Z '+pos.z.toFixed(1);
+    if (coordinates.current && coordinates.current.textContent !== label) coordinates.current.textContent = label;
+  },[]);
   const nearbyForRoom=roomId==='systems'?consoleNearby:roomId==='data'?analyticsNearby:roomId==='projects'?Boolean(nearProjectId):false;
   const projectNearbyLabel=PROJECT_SHOWCASES.find(p=>p.id===nearProjectId)?.label||'';
   const openInspection=useCallback(()=>{
@@ -150,11 +153,11 @@ export default function App(){
         selectedNode={selectedSlides.systems} onSelectNode={id=>setSelectedSlides(o=>({...o,systems:id}))}
         onProjectFocusChange={setNearProjectId} activeProjectId={selectedSlides.projects} onRequestProject={onRequestProject}
         reducedMotion={reducedMotion} touchDirectionRef={touchDirectionRef} touchRun={touchRun} zoomDistance={zoomDistance} onZoomBy={onZoomBy} guideStop={tourStop}/>}
-      {entered&&<LoadStatus lang={language}/>}      
+      {entered&&!tourStop&&<LoadStatus lang={language}/>}      
       {/* Fully unmount the welcome screen after entering. Re-mounting it at the
           end of a guided tour clears its exit animation and pointer lock;
           otherwise the old exiting=true state leaves an invisible overlay. */}
-      {!entered && <EntranceScreen ready={allAssetsReady} entered={false} onEnter={mode=>{if(mode==='guided')onStartTour();else setEntered(true);}}
+      {!entered && <EntranceScreen ready={allAssetsReady} unlock={unlock} entered={false} onEnter={mode=>{if(mode==='guided')onStartTour();else setEntered(true);}}
         reducedMotion={reducedMotion} lang={language} onLanguageChange={setLanguage}/>}
       {entered && <>
         <header className="nexus-hud-header">
@@ -163,6 +166,9 @@ export default function App(){
             <LanguageSwitch lang={language} onChange={setLanguage}/>
             <button type="button" className={'nexus-sound-toggle'+(soundEnabled?' is-active':'')} aria-pressed={soundEnabled}
               title={soundEnabled?t.soundOff:t.soundOn} onClick={toggleSound}>{soundEnabled?'◖♫':'♪'} <span>{soundEnabled?t.soundOff:t.soundOn}</span></button>
+            {soundEnabled && <input className="room-volume" type="range" min="0" max="100" value={Math.round(volume*100)}
+              onPointerUp={e=>e.currentTarget.blur()} aria-label={language==='es'?'Volumen de la música':'Music volume'} onKeyDown={e=>e.stopPropagation()}
+              onChange={e=>setVolume(Number(e.target.value)/100)}/>}
             {!inspectionRoom&&!tourStop&&<div className="zoom-controls" aria-label="Third-person zoom">
               <button onClick={()=>onZoomBy(0.65)} type="button" aria-label="Zoom out">−</button><span>ZOOM</span>
               <button onClick={()=>onZoomBy(-0.65)} type="button" aria-label="Zoom in">+</button>
@@ -207,7 +213,7 @@ export default function App(){
         </nav>}
         {tourStop&&<GuidedTour index={tourIndex} lang={language} onSetIndex={setTourIndex} onExit={onEndTour} reducedMotion={reducedMotion}/>}
         {profileOpen&&<ProfileDialog lang={language} onClose={closeProfile}/>}        
-        <footer className="nexus-hud-footer"><span>NEXUS / SPRINT 03-04</span><span>X {playerPosition.x.toFixed(1)} / Z {playerPosition.z.toFixed(1)}</span><span>PROTOTYPE v0.13.9</span></footer>
+        <footer className="nexus-hud-footer"><span>NEXUS / SPRINT 03-04</span><span ref={coordinates}>X {PLAYER_SPAWN[0].toFixed(1)} / Z {PLAYER_SPAWN[2].toFixed(1)}</span><span>PROTOTYPE v0.14.0</span></footer>
       </>}
     </main>
   </div>;

@@ -1,3 +1,4 @@
+import Interior from './Interior.jsx';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text, useGLTF } from '@react-three/drei';
@@ -58,7 +59,7 @@ function HoloModel({ nearby=false, reducedMotion=false }) {
     pivot.current.rotation.y += Math.min(delta, 0.065) * CAREER_ROTATION_SPEED;
   });
 
-  return <group ref={pivot} scale={scale}><primitive object={model}/></group>;
+  return <group ref={pivot} scale={scale}><Interior room="hub"><primitive object={model}/></Interior></group>;
 }
 
 useGLTF.preload(CAREER_SHEET_MODEL_URL);

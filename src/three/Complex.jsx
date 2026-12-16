@@ -295,7 +295,7 @@ function GuidancePaths(){
     </group>)}
   </group>;
 }
-export default function Complex({selectedNode,onSelectNode,activeRoom,consoleNearby,analyticsNearby,projectsNearby,inspectionRoom,lang,onCloseInspection,onSelectSlide,selectedSlides,selectedAnalyticsSkill,onSelectAnalyticsSkill,reducedMotion,playerRef,onAssetReady,onRequestProject,activeProjectId,profileNearby,onOpenProfile}){
+export default function Complex({prepareProjects,selectedNode,onSelectNode,activeRoom,consoleNearby,analyticsNearby,projectsNearby,inspectionRoom,lang,onCloseInspection,onSelectSlide,selectedSlides,selectedAnalyticsSkill,onSelectAnalyticsSkill,reducedMotion,playerRef,onAssetReady,onRequestProject,activeProjectId,profileNearby,onOpenProfile}){
   return <group>
     <color attach="background" args={['#070b13']}/>
     <fog attach="fog" args={['#070b13',33,65]}/>
@@ -313,7 +313,7 @@ export default function Complex({selectedNode,onSelectNode,activeRoom,consoleNea
     <SystemsRoom onAssetReady={onAssetReady}/>
     <DataRoom playerRef={playerRef} active={inspectionRoom==='data'} selectedSkill={selectedAnalyticsSkill} onSelectSkill={onSelectAnalyticsSkill} reducedMotion={reducedMotion} onAssetReady={onAssetReady} lang={lang}/>
     <ProjectsRoom playerRef={playerRef} onAssetReady={onAssetReady} reducedMotion={reducedMotion}
-      inspectionRoom={inspectionRoom} activeProjectId={activeProjectId} onRequestProject={onRequestProject} lang={lang} forceLoad={activeRoom==='projects'}/>
+      inspectionRoom={inspectionRoom} activeProjectId={activeProjectId} onRequestProject={onRequestProject} lang={lang} forceLoad={prepareProjects||activeRoom==='projects'}/>
     {['systems'].map(id=><StationMarkers key={id} room={id} lang={lang}
       active={inspectionRoom===id} selected={selectedSlides[id]} onSelect={onSelectSlide}/>)}
     {inspectionRoom&&<InspectionPanel room={inspectionRoom} lang={lang} slide={selectedSlides[inspectionRoom]}

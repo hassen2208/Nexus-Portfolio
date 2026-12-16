@@ -6,7 +6,7 @@
 
 NEXUS is an **interactive, bilingual 3D portfolio** built with React, Three.js and React Three Fiber. Instead of scrolling through a conventional résumé site, visitors explore a futuristic hub through an animated third-person character, enter three themed environments and discover the work and ideas behind each space.
 
-**Current version: v0.13.9** · **Status: Active development / preparing public deployment**
+**Current version: v0.14.0** · **Status: Active development / preparing public deployment**
 
 > A live demo link will be added when the actual Vercel deployment and browser-based QA are confirmed. This repository is currently a project showcase, not a claim of production-ready performance.
 
@@ -38,7 +38,7 @@ NEXUS is an **interactive, bilingual 3D portfolio** built with React, Three.js a
 - **Floating project gallery:** individually rotating models with soft levitation, a light beam and proximity-based inspection.
 - **Bilingual experience:** English and Spanish for onboarding, navigation, core capabilities and project descriptions.
 - **Mobile controls:** on-screen analogue joystick, run toggle, zoom and contextual interaction buttons.
-- **Opt-in room ambience:** calm, distinct sound layers for each of the three labs and central hub, with smooth crossfades and a mute control.
+- **Room music** follows free exploration and guided stops, with volume and mute controls.
 - **Accessibility considerations:** reduced-motion support, contextual hints, focus styles and loading feedback.
 
 ## Tech stack
@@ -90,7 +90,7 @@ To publish a new version, copy the updated source into the existing Git clone, r
 | **Escape** | Close inspection / résumé dialog |
 | **EN / ES** | Switch language |
 | **Guided Tour** | Start a bilingual cinematic recruiter overview from the landing or HUD; on completion, finish or skip, return to the landing |
-| **Sound button** | Opt into or mute ambient audio |
+| **Sound button** | Mute or resume the music |
 | **Mobile joystick** | Analogue movement, plus on-screen interaction and running controls |
 
 ## Architecture
@@ -103,7 +103,7 @@ To publish a new version, copy the updated source into the existing Git clone, r
 - `src/components/GuidedTour.jsx` / `src/content/guided-tour.js` — bilingual guided tour, camera vantages and tour content.
 - `src/three/AmbientFX.jsx` — low-cost reactive entrance pulses and light cues.
 - `src/three/PlayerTrail.jsx` — reusable footstep effects and avatar-following light, animated without allocating geometry each frame.
-- `src/hooks/useRoomAmbience.js` — low-volume soundscapes and crossfades.
+- `src/hooks/useRoomAmbience.js` — room tracks and volume transitions.
 - `src/components/TouchJoystick.jsx` — mobile input without per-pointer React scene rerenders.
 - `src/content/experience-copy.js` — English/Spanish capabilities and evidence-based messaging.
 - `scripts/` — asset, locomotion, room and content validation.
@@ -146,3 +146,17 @@ The floating CV now sits above the **central hub console** rather than behind it
 - Reintroduced higher-quality original Meshy textures at **1536 px** for the Analytics platform and hologram assembly and **1280 px** for NEXUS Warm. Geometry and collider transforms are unchanged. The build now targets desktop DPR up to 1.85 and mobile up to 1.35 for clearer rendering at a moderate GPU cost.
 - No Draco encoding claims: upgraded resources remain standard GLB. Quality depends on actual browser/GPU and must be confirmed visually.
 - See [v0.13.8 release and QA notes](docs/RELEASE_v0.13.8_EDITORIAL_GLOW_VISUAL_QUALITY.md).
+
+### v0.14.0 — Room music and performance
+
+The entrance gesture unlocks audio. One streaming player follows the avatar or the guided stop. The hub and landing stay quiet. The volume drops while reading. The browser pauses playback in hidden tabs.
+
+| Room | Instrumental | File |
+| --- | --- | --- |
+| Systems | aespa — Supernova | public/audio/systems.mp3 |
+| Analytics | KATSEYE — Hootie Frutti | public/audio/data.mp3 |
+| Projects | ADÉLA — Nicole Kidman | public/audio/projects.mp3 |
+
+The audio files are supplied for this project. Check permission for public distribution before publishing. Remove legacy files matching `public/audio/*-ambient.mp3` if copying over an older checkout.
+
+Rendering adjusts pixel density after sustained slow frames and restores it gradually. Enclosed rooms skip dense meshes in other wings. Project exhibits load in sequence. Coordinates update independently of React. The bundled DejaVu Sans subset covers English and Spanish labels.

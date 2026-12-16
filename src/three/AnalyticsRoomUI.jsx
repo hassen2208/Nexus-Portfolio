@@ -68,6 +68,7 @@ export default function AnalyticsRoomUI({ active, selectedSkill, onSelectSkill, 
     const opacity=progress.current;
     const group=root.current;
     group.visible=opacity>0.012;
+    if (!group.visible) return;
 
     // Animation opacity includes troika Text materials. Each object belongs to
     // this subtree: other rooms' materials are never modified.

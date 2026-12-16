@@ -7,7 +7,7 @@ const hub = src('src/three/Complex.jsx');
 const landing = src('src/components/EntranceScreen.jsx');
 const css = src('src/styles.css');
 
-assert.match(JSON.parse(src('package.json')).version, /^0\.13\.(6|7|8|9)$/);
+assert.match(JSON.parse(src('package.json')).version, /^0\.(14\.0|13\.(6|7|8|9))$/);
 assert.deepEqual(CAREER_SHEET_POSITION, [0,2.47,5], 'CV should hover over the central hub console');
 assert(CAREER_ROTATION_SPEED >= 0.75 && CAREER_ROTATION_SPEED <= 1.2,
   'CV should complete a readable full turn in roughly 5–8 seconds');
@@ -27,7 +27,7 @@ const heroStart = landing.indexOf('<div className="editorial-hero"');
 const heroEnd = landing.indexOf('<section className="editorial-bottom"');
 const extendedStart = landing.indexOf('<section className="editorial-panels"');
 const version=JSON.parse(src('package.json')).version;
-if(version==='0.13.8'||version==='0.13.9') {
+if(version==='0.13.8'||version==='0.13.9'||version==='0.14.0') {
   assert(heroStart>0 && heroStart<heroEnd && extendedStart===-1,
     'Original editorial cover and entry must be preserved without extra sections');
 } else {

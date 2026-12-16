@@ -1,3 +1,4 @@
+import Interior from './Interior.jsx';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -79,7 +80,7 @@ export default function AnalyticsHolograms({ onLoaded, reducedMotion=false, sele
       <meshBasicMaterial color={accent} transparent opacity={.055} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide}/>
     </mesh>
     <group ref={pivot} position={[0,2.60,0]}>
-      <group position={offset} scale={scale}><primitive object={object}/></group>
+      <group position={offset} scale={scale}><Interior room="data"><primitive object={object}/></Interior></group>
     </group>
     <group position={[0,2.45,0]} rotation={[-Math.PI/2,0,0]} ref={innerRing}>
       <mesh><torusGeometry args={[2.20,.024,5,72]}/><meshBasicMaterial color="#a8beff" transparent opacity={.52} depthWrite={false}/></mesh>

@@ -529,3 +529,6 @@
   .editorial-footer {padding-bottom:max(13px,env(safe-area-inset-bottom,0px));}
 }
 @media (prefers-reduced-motion:reduce) {.editorial-landing {scroll-behavior:auto;}}
+
+.room-volume {width:clamp(46px,6vw,86px); margin:0; accent-color:#82eaf1; cursor:pointer; align-self:center}
+@media(max-width:540px){.room-volume{position:absolute;right:14px;top:55px;width:76px}}

@@ -1,4 +1,5 @@
-import { Suspense, useMemo, useRef, useState } from 'react';
+import Interior from './Interior.jsx';
+import { Suspense, useEffect, useCallback, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
@@ -8,8 +9,9 @@ import './gltf-config.js';
 /** A separate asset and animation transform for each portfolio project.
  * The actual GLB geometry is never rotated globally or moved with the room.
  */
-function ProjectArtifact({project}){
+function ProjectArtifact({project,onReady}){
   const {scene}=useGLTF(project.file);
+  useEffect(() => onReady(project.id), [project.id,onReady]);
   const { model, scale, offset }=useMemo(()=>{
     const model=scene.clone(true);
     const bounds=new THREE.Box3().setFromObject(model);
@@ -41,13 +43,13 @@ function ProjectArtifact({project}){
     });
     return {model,scale,offset:[-center.x,-center.y,-center.z]};
   },[scene,project.accent]);
-  return <group scale={scale}><group position={offset}><primitive object={model}/></group></group>;
+  return <group scale={scale}><group position={offset}><Interior room="projects"><primitive object={model}/></Interior></group></group>;
 }
 function LoadingArtifact({color}){
   return <mesh rotation={[0,Math.PI/4,0]}><octahedronGeometry args={[.61,0]}/>
     <meshBasicMaterial color={color} wireframe transparent opacity={.25}/></mesh>;
 }
-function Exhibit({project,selected,reducedMotion,onInspect,playerRef,shouldLoad,lang}){
+function Exhibit({project,selected,reducedMotion,onInspect,playerRef,shouldLoad,onReady,lang}){
   const modelRef=useRef(null);
   const orbitRef=useRef(null);
   const lightRef=useRef(null);
@@ -100,7 +102,7 @@ function Exhibit({project,selected,reducedMotion,onInspect,playerRef,shouldLoad,
     <pointLight ref={lightRef} position={[0,1.42,0]} color={project.accent} intensity={.6} distance={3.4}/>
     <group ref={modelRef} position={[0,1.80,0]}>
       {shouldLoad ? <Suspense fallback={<LoadingArtifact color={project.accent}/> }>
-        <ProjectArtifact project={project}/>
+        <ProjectArtifact project={project} onReady={onReady}/>
       </Suspense> : <LoadingArtifact color={project.accent}/>}
     </group>
     <Text position={[0,2.72,.12]} fontSize={.16} color={project.accent}
@@ -117,8 +119,15 @@ function Exhibit({project,selected,reducedMotion,onInspect,playerRef,shouldLoad,
  */
 export default function ProjectShowcases({playerRef,inspectionRoom,activeProjectId,reducedMotion,onInspect,lang='en',forceLoad=false}){
   const [load,setLoad]=useState(false);
+  // Stagger parses and texture uploads. Keep artifacts mounted after the tour.
+  const [count,setCount]=useState(1);
+  const onReady=useCallback(id=>{
+    const index=PROJECT_SHOWCASES.findIndex(p=>p.id===id);
+    setCount(old=>Math.max(old,Math.min(index+2,PROJECT_SHOWCASES.length)));
+  },[]);
   useFrame(()=>{
     if(load)return;
+    if(forceLoad){setLoad(true);return;}
     const p=playerRef.current;
     if(Math.hypot(p.x-12.5,p.z+8.2)<14.5)setLoad(true);
   });
@@ -126,8 +135,8 @@ export default function ProjectShowcases({playerRef,inspectionRoom,activeProject
   // The three emitter rings are cheap and always show in the room; once near,
   // each model loads under its own Suspense fallback independently.
   return <group name="NEXUS Warm — three project holograms">
-    {PROJECT_SHOWCASES.map(project=><Exhibit key={project.id} project={project}
+    {PROJECT_SHOWCASES.map((project,index)=><Exhibit key={project.id} project={project}
       playerRef={playerRef} selected={inspectionRoom==='projects'&&activeProjectId===project.id}
-      reducedMotion={reducedMotion} onInspect={onInspect} shouldLoad={load||forceLoad} lang={lang}/>)}
+      reducedMotion={reducedMotion} onInspect={onInspect} onReady={onReady} shouldLoad={(load||forceLoad)&&index<count} lang={lang}/>)}
   </group>;
 }

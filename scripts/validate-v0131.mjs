@@ -7,7 +7,7 @@ import { detectRoom, isWalkable, WALL_COLLIDERS } from '../src/content/world-log
 import { INSPECTION_ANCHORS } from '../src/content/experience-copy.js';
 import { shouldShowProjectsHub } from '../src/content/projects-proximity.js';
 const read = name => readFileSync(name,'utf8');
-assert.ok(['0.13.1','0.13.2','0.13.3','0.13.4','0.13.5','0.13.6','0.13.7','0.13.8','0.13.9'].includes(JSON.parse(read('package.json')).version));
+assert.ok(['0.13.1','0.13.2','0.13.3','0.13.4','0.13.5','0.13.6','0.13.7','0.13.8','0.13.9','0.14.0'].includes(JSON.parse(read('package.json')).version));
 const x=IMPORTED_ROOMS.projects.position[0];
 assert.equal(x,12.5);
 assert.equal(STATIONS[2].position[0],x);

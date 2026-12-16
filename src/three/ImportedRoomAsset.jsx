@@ -1,3 +1,4 @@
+import Interior from './Interior.jsx';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -48,7 +49,7 @@ function ActualRoom({ id, onLoaded }) {
   }, [scene, config.width, config.depth, config.heightScale, config.sourceFloorY, anisotropy]);
   return <group name={config.label} position={config.position}>
     <group position={offset} scale={scale}>
-      <primitive object={model} />
+      <Interior room={id}><primitive object={model} /></Interior>
     </group>
   </group>;
 }

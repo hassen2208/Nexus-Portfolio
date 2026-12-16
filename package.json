@@ -1,7 +1,7 @@
 {
   "name": "nexus-spatial-portfolio",
   "private": true,
-  "version": "0.13.9",
+  "version": "0.14.0",
   "type": "module",
   "description": "NEXUS 3D portfolio with restored editorial landing, guided-tour home return, visible player trail and enhanced scene textures",
   "scripts": {
@@ -18,7 +18,8 @@
     "@react-three/fiber": "^9.8.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "three": "^0.180.0"
+    "three": "^0.180.0",
+    "troika-three-text": "^0.52.5"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^5.1.0",

@@ -6,7 +6,7 @@ import { isWalkable, detectRoom, moveWithCollision } from '../src/content/world-
 import { isRoomMeshBlocked } from '../src/content/mesh-colliders.js';
 
 const read=p=>readFileSync(p,'utf8');
-assert.ok(['0.13.7','0.13.8','0.13.9'].includes(JSON.parse(read('package.json')).version));
+assert.ok(['0.13.7','0.13.8','0.13.9','0.14.0'].includes(JSON.parse(read('package.json')).version));
 assert.equal(IMPORTED_ROOMS.data.url,'/models/nexus-analytics-platform-web.glb');
 assert.ok(!existsSync('public/models/nexus-analytics-hub-web.glb'),'Superseded combined room must not be shipped');
 function checkGLB(name,maxMB,maxFaces){

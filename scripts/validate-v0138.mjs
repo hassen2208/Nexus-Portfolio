@@ -4,7 +4,7 @@ import path from 'node:path';
 import {TOUR_STOPS,TOUR_COPY} from '../src/content/guided-tour.js';
 const read=file=>readFileSync(file,'utf8');
 const pkg=JSON.parse(read('package.json'));
-assert.match(pkg.version,/^0\.13\.(8|9)$/); // v0.13.8 behavior remains a regression requirement
+assert.match(pkg.version,/^0\.(14\.0|13\.(8|9))$/); // v0.13.8 behavior remains a regression requirement
 
 const landing=read('src/components/EntranceScreen.jsx');
 assert.ok(landing.includes('<div className="editorial-hero-title" aria-hidden="true">NEXUS</div>'));
@@ -37,7 +37,7 @@ const scene=read('src/components/Scene.jsx');
 assert.ok(scene.includes("import PlayerTrail from '../three/PlayerTrail.jsx'"));
 assert.ok(scene.includes('<PlayerTrail playerRef={player}'));
 assert.ok(scene.includes('enabled={experienceStarted && !inspectionRoom && !profileOpen && !guideStop}'));
-assert.ok(scene.includes('dpr={mobile ? [0.85, 1.35] : [1, 1.85]}'));
+assert.ok(scene.includes('dpr={dpr}') && scene.includes('<AdaptiveResolution'));
 assert.ok(scene.includes('if (!experienceStarted) {') && scene.includes('[experienceStarted]'));
 const footsteps=read('src/three/PlayerTrail.jsx');
 for (const token of ['COUNT = 18','useFrame','playerRef?.current','AdditiveBlending','spot.x','records.current','runningRef','pointLight']){

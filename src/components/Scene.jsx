@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import PlayerTrail from '../three/PlayerTrail.jsx';
@@ -293,7 +293,7 @@ function World({roomId, onRoomChange, onPositionChange, onConsoleProximityChange
     <directionalLight position={[10, 17, 8]} intensity={2.2} />
     <Keyboard keys={keys} />
     <PlayerTrail playerRef={player} speedRef={speed} movingRef={moving} runningRef={running} activeRoom={roomId} reducedMotion={reducedMotion} enabled={experienceStarted && !inspectionRoom && !profileOpen && !guideStop} />
-    <Complex selectedNode={selectedNode} onSelectNode={onSelectNode} activeRoom={guideStop?.room ?? roomId} consoleNearby={consoleNearby} analyticsNearby={analyticsNearby} projectsNearby={projectsNearby} inspectionRoom={inspectionRoom} lang={lang} onCloseInspection={onCloseInspection} onSelectSlide={onSelectSlide} selectedSlides={selectedSlides} selectedAnalyticsSkill={selectedAnalyticsSkill} onSelectAnalyticsSkill={onSelectAnalyticsSkill} reducedMotion={reducedMotion} playerRef={player} onAssetReady={onAssetReady} onRequestProject={onRequestProject} activeProjectId={activeProjectId} profileNearby={profileNearby} onOpenProfile={onOpenProfile} />
+    <Complex prepareProjects={guideStop?.room==='data'} selectedNode={selectedNode} onSelectNode={onSelectNode} activeRoom={guideStop ? guideStop.room : roomId} consoleNearby={consoleNearby} analyticsNearby={analyticsNearby} projectsNearby={projectsNearby} inspectionRoom={inspectionRoom} lang={lang} onCloseInspection={onCloseInspection} onSelectSlide={onSelectSlide} selectedSlides={selectedSlides} selectedAnalyticsSkill={selectedAnalyticsSkill} onSelectAnalyticsSkill={onSelectAnalyticsSkill} reducedMotion={reducedMotion} playerRef={player} onAssetReady={onAssetReady} onRequestProject={onRequestProject} activeProjectId={activeProjectId} profileNearby={profileNearby} onOpenProfile={onOpenProfile} />
     <Suspense fallback={<AvatarLoading positionRef={player} />}>
       <Avatar positionRef={player} movingRef={moving} speedRef={speed} runningRef={running} facingRef={facing} inspectionRoom={inspectionRoom} onAssetReady={onAssetReady} />
     </Suspense>
@@ -301,14 +301,40 @@ function World({roomId, onRoomChange, onPositionChange, onConsoleProximityChange
       zoomDistance={zoomDistance} onZoomBy={onZoomBy} reducedMotion={reducedMotion} experienceStarted={experienceStarted} inspectionRoom={inspectionRoom||(profileOpen?'profile':null)} activeProjectId={activeProjectId} guideStop={guideStop} />
   </>;
 }
+// Ignore isolated stalls. Recover more slowly than we downshift to avoid
+// repeated drawing-buffer allocations near a performance threshold.
+function AdaptiveResolution({active, ceiling, setDpr}) {
+  const sample = useRef({seconds:0, frames:0, fast:0});
+  useFrame((_, delta) => {
+    const s = sample.current;
+    if (!active || document.hidden) {
+      s.seconds = s.frames = s.fast = 0;
+      return;
+    }
+    s.seconds += Math.min(delta, .5);
+    s.frames++;
+    if (s.seconds < 2) return;
+    const fps = s.frames / s.seconds;
+    s.seconds = s.frames = 0;
+    s.fast = fps > 55 ? s.fast + 1 : 0;
+    if (fps < 35) setDpr(old => Math.min(ceiling, Math.max(.75, old - (fps < 18 ? .4 : .2))));
+    if (s.fast >= 4) {
+      setDpr(old => Math.min(ceiling, old + .1));
+      s.fast = 0;
+    }
+  });
+  return null;
+}
 export default function Scene(props) {
-  // Cap pixel ratio on mobile to reduce fragment workload without altering
-  // the three-dimensional layout, colliders or rigged animation clips.
-  const mobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches;
-  return <Canvas className="nexus-canvas" frameloop={props.experienceStarted ? 'always' : 'demand'} dpr={mobile ? [0.85, 1.35] : [1, 1.85]}
+  const mobile = window.matchMedia('(max-width: 700px)').matches;
+  const ceiling = Math.min(window.devicePixelRatio || 1, mobile ? 1.35 : 1.85);
+  const [dpr,setDpr] = useState(() => Math.min(ceiling, 1.25));
+  useEffect(() => setDpr(old => Math.min(old, ceiling)), [ceiling]);
+  return <Canvas className="nexus-canvas" frameloop={props.experienceStarted ? 'always' : 'demand'} dpr={dpr}
     camera={{position: [0, 28, 12], fov: 59, near: 0.08, far: 110}}
     gl={{antialias: true, alpha: false, powerPreference: 'high-performance'}}
     fallback={<div className="webgl-error">NEXUS requires WebGL. Please use a compatible browser with hardware acceleration enabled.</div>}>
+    <AdaptiveResolution active={props.experienceStarted} ceiling={ceiling} setDpr={setDpr}/>
     <World {...props} />
   </Canvas>;
 }

@@ -1,3 +1,4 @@
+import Interior from './Interior.jsx';
 import { useEffect, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
@@ -48,7 +49,7 @@ export default function SystemsRoomAsset({ onAssetReady }) {
   return (
     <group name="Imported Systems Room - Sala 1" position={SYSTEMS_BRIDGE_POSITION}>
       <group position={offset} scale={scale}>
-        <primitive object={model} />
+        <Interior room="systems"><primitive object={model} /></Interior>
       </group>
     </group>
   );

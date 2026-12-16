@@ -1,100 +1,98 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/**
- * Calm ambient soundscapes per room. Never auto-start audio: the visitor opts in
- * through a real user gesture, avoiding autoplay restrictions and surprise noise.
- * Playback is faded across areas and quieted during focused reading.
- */
-const SOUNDS = {
-  hub: '/audio/hub-ambient.mp3',
-  systems: '/audio/systems-ambient.mp3',
-  data: '/audio/data-ambient.mp3',
-  projects: '/audio/projects-ambient.mp3',
+// Relative trims compensate for the differences in the three source recordings.
+const tracks = {
+  systems: ['/audio/systems.mp3', .60], // aespa — Supernova
+  data: ['/audio/data.mp3', 1], // KATSEYE — Hootie Frutti
+  projects: ['/audio/projects.mp3', .74], // ADÉLA — Nicole Kidman
 };
 
-export function useRoomAmbience({ entered, roomId, reading = false }) {
-  const [enabled, setEnabled] = useState(false);
-  const audioMap = useRef({});
-  const raf = useRef(0);
+export function useRoomAmbience({entered, roomId, reading}) {
+  const [enabled, setEnabled] = useState(true);
+  const [volume, setVolume] = useState(.24);
+  const [hidden, setHidden] = useState(document.hidden);
+  const ref = useRef(null);
 
-  const getSounds = useCallback(() => {
-    if (typeof Audio === 'undefined') return {};
-    for (const [id, src] of Object.entries(SOUNDS)) {
-      if (audioMap.current[id]) continue;
-      const track = new Audio(src);
-      track.loop = true;
-      track.preload = 'none';
-      track.volume = 0;
-      audioMap.current[id] = track;
+  // Prime the audio graph synchronously, before the landing animation.
+  // No song is requested until a room is entered.
+  const unlock = useCallback(() => {
+    if (!ref.current) {
+      const audio = new Audio();
+      audio.loop = true;
+      audio.preload = 'none';
+      const Context = window.AudioContext || window.webkitAudioContext;
+      const context = Context ? new Context() : null;
+      const gain = context?.createGain();
+      if (context) {
+        gain.gain.value = 0;
+        context.createMediaElementSource(audio).connect(gain).connect(context.destination);
+      }
+      ref.current = {audio, context, gain, current:null};
     }
-    return audioMap.current;
+    const {context} = ref.current;
+    if (context?.state === 'suspended') context.resume().catch(() => setEnabled(false));
   }, []);
 
-  const toggle = useCallback(() => {
-    if (!entered) return;
-    const next = !enabled;
-    if (next) {
-      // Start immediately inside the click event. Do NOT defer to an effect.
-      const tracks = getSounds();
-      const id = roomId || 'hub';
-      tracks[id]?.play().catch(() => {
-        // User can retry sound after the browser permits playback.
-        setEnabled(false);
-      });
-    }
-    setEnabled(next);
-  }, [entered, enabled, roomId, getSounds]);
-
   useEffect(() => {
-    if (!entered || !enabled) {
-      for (const track of Object.values(audioMap.current)) {
-        track.pause();
-        track.volume = 0;
-      }
-      return;
-    }
-    if (typeof document !== 'undefined' && document.hidden) return;
-    const tracks = getSounds();
-    const current = roomId || 'hub';
-    const baseVolume = reading ? 0.045 : (current === 'hub' ? 0.075 : 0.095);
-    const entries = Object.entries(tracks);
-    for (const [id, track] of entries) {
-      if (id === current && track.paused) track.play().catch(() => {});
-    }
-    const startVolumes = Object.fromEntries(entries.map(([id, t]) => [id, t.volume]));
-    const begun = performance.now();
-    const step = (now) => {
-      const t = Math.min(1, (now - begun) / 800);
-      const ease = t * t * (3 - 2 * t);
-      for (const [id, audio] of entries) {
-        const target = id === current ? baseVolume : 0;
-        audio.volume = Math.min(0.12, Math.max(0, startVolumes[id] + (target - startVolumes[id]) * ease));
-        if (t === 1 && id !== current && !audio.paused) audio.pause();
-      }
-      if (t < 1) raf.current = requestAnimationFrame(step);
+    const update = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      document.removeEventListener('visibilitychange', update);
+      const player = ref.current;
+      if (!player) return;
+      player.audio.pause();
+      player.audio.removeAttribute('src');
+      player.audio.load();
+      player.context?.close();
+      ref.current = null;
     };
-    cancelAnimationFrame(raf.current);
-    raf.current = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf.current);
-  }, [entered, enabled, roomId, reading, getSounds]);
-
-  useEffect(() => {
-    const onVisibility = () => {
-      if (document.hidden) Object.values(audioMap.current).forEach(t => t.pause());
-      else if (entered && enabled) audioMap.current[roomId || 'hub']?.play().catch(() => {});
-    };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [entered, enabled, roomId]);
-
-  useEffect(() => () => {
-    cancelAnimationFrame(raf.current);
-    for (const track of Object.values(audioMap.current)) {
-      track.pause();
-      track.src = '';
-    }
-    audioMap.current = {};
   }, []);
 
-  return { enabled, toggle };
+  useEffect(() => {
+    const player = ref.current;
+    if (!player) return;
+    const {audio, context, gain} = player;
+    let cancelled = false, timer;
+    function ramp(value, seconds) {
+      if (!gain) { audio.volume = value; return; }
+      const now = context.currentTime;
+      const param = gain.gain;
+      const start = param.value;
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(start, now);
+      param.linearRampToValueAtTime(value, now + seconds);
+    }
+    const track = tracks[roomId];
+    function start() {
+      if (!track) { audio.pause(); return; }
+      const [src, trim] = track;
+      const changed = player.current !== src;
+      if (changed) {
+        audio.pause();
+        ramp(0, 0);
+        audio.src = src;
+        player.current = src;
+      }
+      const target = volume * trim * (reading ? .42 : 1);
+      if (audio.paused || audio.readyState < 2) {
+        audio.play().then(() => {
+          if (!cancelled) ramp(target, 1.5);
+        }).catch(() => { if (!cancelled) setEnabled(false); });
+      } else ramp(target, .25);
+    }
+    if (!entered || hidden || !enabled || !volume) {
+      ramp(0, 0);
+      audio.pause();
+    } else if (!audio.paused && player.current !== track?.[0]) {
+      ramp(0, .35);
+      timer = setTimeout(start, 360);
+    } else start();
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [entered, roomId, reading, enabled, volume, hidden]);
+
+  function toggle() {
+    if (!enabled) { unlock(); if (!volume) setVolume(.24); }
+    setEnabled(!enabled);
+  }
+  return {enabled, toggle, unlock, volume, setVolume};
 }
